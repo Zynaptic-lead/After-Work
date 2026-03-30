@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After Work - A Horror Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        /* Preloader Styles */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-symbol {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            animation: pulseRed 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% {
+                text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+                opacity: 0.5;
+            }
+            50% {
+                text-shadow: 0 0 30px #ff0000, 0 0 50px #ff0000;
+                opacity: 1;
+            }
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #ff0000;
+            margin-bottom: 2rem;
+            animation: flickerText 2s infinite;
+        }
+
+        @keyframes flickerText {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loader-bar-container {
+            width: 300px;
+            height: 2px;
+            background: #333;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .loader-bar {
+            width: 0%;
+            height: 100%;
+            background: #ff0000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .loader-percent {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #ff6666;
+            font-family: monospace;
+        }
+
+        .loader-warning {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #666;
+            letter-spacing: 2px;
+        }
+
+        /* CRT Effect Overlay */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Screen Flicker Animation */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.99; }
+            50% { opacity: 0.95; }
+            80% { opacity: 0.9; }
+            100% { opacity: 0.97; }
+        }
+
+        .flicker {
+            animation: flicker 0.15s infinite;
+        }
+
+        /* Landing Page */
+        #landing {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .game-title {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 3rem;
+            letter-spacing: 0.1rem;
+        }
+
+        .warning-label {
+            color: #ff0000;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .start-btn {
+            background-color: #8B0000;
+            color: #fff;
+            border: 3px solid #ff0000;
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn:hover {
+            background-color: #ff0000;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Warning Page */
+        #warning {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            background: #000;
+        }
+
+        .warning-text {
+            color: #ff0000;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2rem;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .warning-details {
+            color: #ff3333;
+            font-size: 1.1rem;
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 3rem;
+        }
+
+        .continue-btn {
+            background: transparent;
+            color: #ff0000;
+            border: 2px solid #ff0000;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .continue-btn:hover {
+            background: #ff0000;
+            color: #000;
+        }
+
+        /* Game Container */
+        #game {
+            display: none;
+            height: 100vh;
+            position: relative;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .timer {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            font-size: 1.5rem;
+            color: #ff0000;
+            z-index: 100;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .story-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-top: 5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .story-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transition: opacity 2s;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        .story-text.visible {
+            opacity: 1;
+        }
+
+        /* Scare Overlay */
+        .scare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .scare-overlay.active {
+            display: flex;
+            animation: scareFlash 0.2s;
+        }
+
+        @keyframes scareFlash {
+            0% { opacity: 0; background: #fff; }
+            50% { opacity: 1; background: #ff0000; }
+            100% { opacity: 0; background: #000; }
+        }
+
+        .scare-image {
+            max-width: 80%;
+            max-height: 80%;
+            filter: contrast(150%) brightness(0.9);
+        }
+
+        /* Audio Visualization */
+        .audio-viz {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 3px;
+            opacity: 0.3;
+        }
+
+        .bar {
+            width: 4px;
+            height: 20px;
+            background: #ff0000;
+            animation: audioBar 0.5s infinite alternate;
+        }
+
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes audioBar {
+            from { height: 10px; }
+            to { height: 40px; }
+        }
+
+        /* Ending */
+        #ending {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        .ending-text {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        .blessing {
+            font-size: 1.5rem;
+            color: #888;
+            font-style: italic;
+        }
+
+        .restart-btn {
+            margin-top: 3rem;
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+
+        .restart-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff0000;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00ff00;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(12px, 9999px, 52px, 0); }
+            20% { clip: rect(65px, 9999px, 11px, 0); }
+            40% { clip: rect(26px, 9999px, 89px, 0); }
+            60% { clip: rect(78px, 9999px, 14px, 0); }
+            80% { clip: rect(15px, 9999px, 92px, 0); }
+            100% { clip: rect(53px, 9999px, 31px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); }
+            20% { clip: rect(12px, 9999px, 45px, 0); }
+            40% { clip: rect(78px, 9999px, 22px, 0); }
+            60% { clip: rect(34px, 9999px, 67px, 0); }
+            80% { clip: rect(89px, 9999px, 12px, 0); }
+            100% { clip: rect(23px, 9999px, 88px, 0); }
+        }
+
+        /* Noise Overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            z-index: 1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Hide main content until loaded */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .main-content.loaded {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="crt flicker">
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader-content">
+            <div class="loader-symbol">
+                <i class="fas fa-skull"></i>
+            </div>
+            <div class="loader-text">LOADING HORROR</div>
+            <div class="loader-bar-container">
+                <div class="loader-bar" id="loaderBar"></div>
+            </div>
+            <div class="loader-percent" id="loaderPercent">0%</div>
+            <div class="loader-warning">⚠️ DO NOT CLOSE YOUR EYES ⚠️</div>
+        </div>
+    </div>
+
+    <div class="noise"></div>
+    <div class="main-content" id="mainContent">
+
+        <!-- Landing Page -->
+        <div id="landing">
+            <h1 class="game-title glitch" data-text="AFTER WORK">AFTER WORK</h1>
+            <p class="warning-label">⚠ WARNING: SUDDEN SCARY IMAGES ⚠</p>
+            <p class="subtitle">A Horror Story About What Happens After Work</p>
+            <button class="start-btn" onclick="showWarning()">ENTER THE DARKNESS</button>
+        </div>
+
+        <!-- Warning Page -->
+        <div id="warning">
+            <h2 class="warning-text">⚠ EXTREME CAUTION ⚠</h2>
+            <div class="warning-details">
+                <p>This experience contains:</p>
+                <p>• Sudden loud noises and disturbing imagery</p>
+                <p>• Psychological horror elements</p>
+                <p>• Flashing lights and visual distortions</p>
+                <p>• Intense atmospheric tension</p>
+                <br>
+                <p>Not recommended for those with heart conditions,<br>anxiety disorders, or sensitivity to horror content.</p>
+            </div>
+            <button class="continue-btn" onclick="startGame()">I UNDERSTAND - PROCEED</button>
+        </div>
+
+        <!-- Game Container -->
+        <div id="game">
+            <div class="timer">TIME: <span id="time">00:00</span></div>
+            <div class="story-container" id="story"></div>
+            <div class="audio-viz">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+
+        <!-- Scare Overlay -->
+        <div class="scare-overlay" id="scare">
+            <img src="" alt="" class="scare-image" id="scareImg">
+        </div>
+
+        <!-- Ending -->
+        <div id="ending">
+            <h2 class="ending-text">Thank you for playing</h2>
+            <p class="blessing">"May you always find your way home...<br>and may nothing follow you there."</p>
+            <button class="restart-btn" onclick="location.reload()">RETURN TO REALITY</button>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        // Preloader Simulation
+        let progress = 0;
+        const loaderBar = document.getElementById('loaderBar');
+        const loaderPercent = document.getElementById('loaderPercent');
+        const preloader = document.getElementById('preloader');
+        const mainContent = document.getElementById('mainContent');
+
+        function updateLoader() {
+            progress += Math.random() * 15 + 5;
+            if (progress > 100) progress = 100;
+            
+            loaderBar.style.width = progress + '%';
+            loaderPercent.textContent = Math.floor(progress) + '%';
+            
+            if (progress < 100) {
+                setTimeout(updateLoader, 200 + Math.random() * 300);
+            } else {
+                // Loader complete
+                setTimeout(function() {
+                    preloader.style.opacity = '0';
+                    preloader.style.visibility = 'hidden';
+                    mainContent.classList.add('loaded');
+                }, 500);
+            }
+        }
+
+        // Start loader
+        setTimeout(updateLoader, 100);
+
+        // Story segments with timing (in seconds)
+        const storySegments = [
+            {
+                text: "The office was empty when you finished.\n\nThe fluorescent lights hummed their dying song.",
+                delay: 0
+            },
+            {
+                text: "You packed your bag. The elevator was out of order.\n\nStairs it is.",
+                delay: 5
+            },
+            {
+                text: "The stairwell was darker than you remembered.\n\nYour footsteps echoed... but there were other footsteps too.",
+                delay: 10,
+                scare: true
+            },
+            {
+                text: "Floor 4... Floor 3... Floor 2...\n\nThe emergency exit sign flickered.\n\nSomething moved in the shadows below.",
+                delay: 15
+            },
+            {
+                text: "You stopped. Listened.\n\nThe building groaned like a living thing.",
+                delay: 20,
+                scare: true
+            },
+            {
+                text: "Floor 1. Finally.\n\nBut the door to the lobby was locked.\n\nFrom the outside.",
+                delay: 25
+            },
+            {
+                text: "A sound behind you.\n\nWet. Dragging. Getting closer.",
+                delay: 30,
+                scare: true
+            },
+            {
+                text: "You ran. Back up the stairs.\n\nBut the numbers were wrong now.\n\nFloor -1... Floor -2...",
+                delay: 35
+            },
+            {
+                text: "The air grew cold. Your breath visible.\n\nYou weren't in the building anymore.\n\nNot really.",
+                delay: 40
+            },
+            {
+                text: "A door marked 'PARKING' opened on its own.\n\nYou entered.\n\nThe lights buzzed overhead, casting long shadows between the empty cars.",
+                delay: 45
+            },
+            {
+                text: "Your car was there.\n\nBut someone was sitting in the driver's seat.",
+                delay: 50,
+                scare: true
+            },
+            {
+                text: "You backed away.\n\nThe figure didn't move.\n\nBut when you blinked...\n\nIt was standing right behind you.",
+                delay: 55
+            },
+            {
+                text: "You ran to the exit.\n\nPushed the door.\n\nFresh air. Street lights. Safety.",
+                delay: 60
+            },
+            {
+                text: "You're home now.\n\nBut listen carefully...\n\nDo you hear footsteps in the hallway?",
+                delay: 65
+            },
+            {
+                text: "Check your window.\n\nIs that someone standing in the parking lot?\n\nWatching your building?",
+                delay: 70,
+                scare: true
+            },
+            {
+                text: "The story ends here.\n\nBut for some...\n\nThe work never truly ends.",
+                delay: 75
+            }
+        ];
+
+        let timerInterval;
+        let seconds = 0;
+
+        function showWarning() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('warning').style.display = 'flex';
+        }
+
+        function startGame() {
+            document.getElementById('warning').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+
+            startTimer();
+            runStory();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(function() {
+                seconds++;
+                var mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                var secs = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('time').textContent = mins + ':' + secs;
+            }, 1000);
+        }
+
+        function runStory() {
+            for (var i = 0; i < storySegments.length; i++) {
+                var segment = storySegments[i];
+                setTimeout(function(seg, idx) {
+                    return function() {
+                        displaySegment(seg);
+                        if (idx === storySegments.length - 1) {
+                            setTimeout(showEnding, 8000);
+                        }
+                    };
+                }(segment, i), segment.delay * 1000);
+            }
+        }
+
+        function displaySegment(segment) {
+            var container = document.getElementById('story');
+
+            // Create text element
+            var textDiv = document.createElement('div');
+            textDiv.className = 'story-text';
+            textDiv.innerHTML = segment.text.replace(/\n/g, '<br>');
+            container.appendChild(textDiv);
+
+            // Fade in
+            setTimeout(function() {
+                textDiv.classList.add('visible');
+            }, 100);
+
+            // Trigger scare if applicable
+            if (segment.scare) {
+                triggerScare();
+            }
+
+            // Scroll to bottom
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function triggerScare() {
+            var scareImages = [
+                'https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=800&q=80',
+                'https://images.unsplash.com/photo-1598528883323-9a1d8f5d6c5c?w=800&q=80',
+                'https://images.unsplash.com/photo-1605806616949-1e87b487bc2a?w=800&q=80'
+            ];
+
+            var randomImg = scareImages[Math.floor(Math.random() * scareImages.length)];
+            var overlay = document.getElementById('scare');
+            var img = document.getElementById('scareImg');
+
+            img.src = randomImg;
+            overlay.classList.add('active');
+
+            // Visual feedback
+            document.body.style.backgroundColor = '#300';
+
+            setTimeout(function() {
+                overlay.classList.remove('active');
+                document.body.style.backgroundColor = '#000';
+            }, 300);
+        }
+
+        function showEnding() {
+            clearInterval(timerInterval);
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('ending').style.display = 'flex';
+        }
+
+        // Random glitch effects during gameplay
+        setInterval(function() {
+            var gameEl = document.getElementById('game');
+            if (gameEl && gameEl.style.display === 'block') {
+                if (Math.random() > 0.95) {
+                    document.body.style.filter = 'hue-rotate(90deg) contrast(150%)';
+                    setTimeout(function() {
+                        document.body.style.filter = 'none';
+                    }, 100);
+                }
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
